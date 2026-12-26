@@ -1,0 +1,21 @@
+name: I tried Kinesis
+description: Tell us what worked and what didn't
+body:
+  - type: markdown
+    attributes:
+      value: "Please don't attach videos or photos of people, or name them. Words are enough."
+  - type: input
+    id: movement
+    attributes: { label: What movement did you film?, placeholder: "A squat, a sprint start, a kick…" }
+    validations: { required: true }
+  - type: dropdown
+    id: side
+    attributes: { label: Where was the camera?, options: [From the side, From the front, From behind, At an angle, I only tried the examples] }
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes: { label: What worked, and what looked wrong? }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: Device and browser, placeholder: "iPhone, Safari" }

@@ -7,11 +7,13 @@ It runs in your browser: the video never leaves your device.
 
 Kinesis is for coaches, students and anyone curious about how people move, without a motion lab.
 
-## Start it
+## Run it yourself
 
 You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
+git clone https://github.com/blurrr1415-cmd/Kinesis-v1.git
+cd Kinesis-v1
 npm install
 npm run setup:tracking   # once: fetches Google's pose model (about 9 MB)
 npm run dev              # then open http://localhost:5188
@@ -50,6 +52,10 @@ From the side, the 3D figure can also lean towards or away from the camera when 
 can't see depth.
 
 Kinesis is not a medical device. It doesn't diagnose anything or predict injury.
+
+## Tried it?
+
+[Tell me what worked and what didn't](https://github.com/blurrr1415-cmd/Kinesis-v1/issues/new/choose). Reports from real training sessions decide what gets fixed next.
 
 ## Privacy
 
