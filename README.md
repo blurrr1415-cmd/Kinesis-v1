@@ -3,6 +3,8 @@
 Load a video of someone moving. See the movement in 3D, read the joint angles, and compare it with another clip.
 It runs in your browser: the video never leaves your device.
 
+**[Try it now](https://blurrr1415-cmd.github.io/Kinesis-v1/)** – nothing to install.
+
 ![A football kick in Kinesis: the athlete in 3D beside a table of joint angles](docs/kick.png)
 
 Kinesis is for coaches, students and anyone curious about how people move, without a motion lab.
