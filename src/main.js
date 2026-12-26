@@ -13,7 +13,14 @@ const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.c
 const GHOST = '#b9aaf0';
 
 const state = { A: null, B: null, pos: 0, playing: false, metric: 'kneeFlex', mine: [] };
-const viewer = new Viewer($('view3d'));
+let viewer;
+try { viewer = new Viewer($('view3d')); } catch (e) {
+  // no 3D graphics in this browser: say so, and keep the numbers, graph and video working
+  console.warn(e);
+  viewer = { show() {}, view() {}, setLook() {} };
+  $('view3d').replaceChildren(make('p', { className: 'no3d', textContent: 'This browser can’t show 3D, so only the numbers and graph are available here. Try Chrome or Safari, or turn on hardware acceleration in your browser’s settings.' }));
+  document.querySelector('.viewbar').hidden = true;
+}
 const chart = new LineChart($('chart'), { onScrub: (x) => { setPlaying(false); seek(x); } });
 const video = $('video');
 

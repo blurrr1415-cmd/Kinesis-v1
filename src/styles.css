@@ -29,6 +29,7 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 #view3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #viewVideo { flex: 1; min-width: 0; position: relative; background: #0e1114; order: -1; }
 #viewVideo video, #viewVideo canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.no3d { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; color: var(--muted); }
 .viewbar { position: absolute; right: 14px; top: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .seg { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; background: none; padding: 6px 12px; min-height: 36px; font-size: 14px; color: var(--muted); }
