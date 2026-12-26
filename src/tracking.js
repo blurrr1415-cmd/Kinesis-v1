@@ -273,6 +273,7 @@ export function postProcess(raw, { fps, height, hfov = 60, vw, vh, config = {} }
     return m;
   });
   const ground = smooth1D(env, Math.max(0.5, C.groundSmoothSec * fps));
+  if (!usePan) plantStillFeet(ground, frames, seq, mpp, vw, vh, fps, C);
   const c0 = frames[0].pelvis.clone(); c0.y = 0;
   frames.forEach((J, i) => { for (const nn in J) { J[nn].sub(c0); J[nn].y -= ground[i]; } });
 
@@ -414,6 +415,49 @@ function footLockTranslation(frames, fps) {
   const out = [new THREE.Vector3()];
   for (let i = 1; i < n; i++) out.push(out[i - 1].clone().add(new THREE.Vector3(sx[i] / fps, 0, sz[i] / fps)));
   return out;
+}
+
+/**
+ * A foot that stays still in the picture is on the floor, whatever the estimated depth does. Depth drifts when the legs
+ * fold towards the camera (a squat filmed from the front), which used to lift the whole body off the ground (issue #2).
+ * So while a foot is still, the floor is set to that foot; in between, such as during a jump, the correction is blended.
+ * A foot counts as still only for a sustained moment, so the top of a jump doesn't. Changes `ground` in place.
+ */
+function plantStillFeet(ground, frames, seq, mpp, vw, vh, fps, C) {
+  const n = frames.length;
+  const FEET = { L: [27, 29, 31], R: [28, 30, 32] };
+  const low = (J, s) => Math.min(J['heel' + s].y, J['toe' + s].y);
+  const still = {};
+  const minRun = Math.max(3, Math.round(C.plantMinSec * fps)), step = Math.max(1, Math.round(0.066 * fps));
+  for (const s of ['L', 'R']) {
+    const at = (i, ax) => FEET[s].reduce((sum, k) => sum + seq[i].image[k][ax], 0) / 3;
+    const slow = frames.map((_, i) => {
+      const a = Math.max(0, i - step), b = Math.min(n - 1, i + step);
+      return (Math.hypot((at(b, 'x') - at(a, 'x')) * vw, (at(b, 'y') - at(a, 'y')) * vh) * mpp[i] * fps) / (b - a) < C.plantMaxSpeed;
+    });
+    still[s] = slow.map(() => false);
+    for (let i = 0; i < n;) {
+      let j = i; while (j < n && slow[j] === slow[i]) j++;
+      if (slow[i] && j - i >= minRun) still[s].fill(true, i, j);
+      i = j;
+    }
+  }
+  const fix = frames.map((J, i) => {
+    const lowest = Math.min(low(J, 'L'), low(J, 'R'));
+    // a foot held in the air can be still too, so it must also be about as low as the other one
+    const ys = ['L', 'R'].filter((s) => still[s][i] && low(J, s) - lowest < C.plantHeightTol).map((s) => low(J, s));
+    return ys.length ? Math.min(...ys) - ground[i] : null;
+  });
+  const known = fix.flatMap((v, i) => (v === null ? [] : [i]));
+  if (!known.length) return;
+  const filled = fix.map((v, i) => {
+    if (v !== null) return v;
+    const b = known.find((k) => k > i), a = known.findLast((k) => k < i);
+    if (a === undefined) return fix[b];
+    if (b === undefined) return fix[a];
+    return fix[a] + ((fix[b] - fix[a]) * (i - a)) / (b - a);
+  });
+  smooth1D(filled, Math.max(0.5, C.plantSmoothSec * fps)).forEach((v, i) => { ground[i] += v; });
 }
 
 function smoothFrames(frames, sigma) {

@@ -66,3 +66,25 @@ test('leg bend is left blank from the front and shown from the side (issue #1)',
   const side = seen('side');
   for (const k of legs) assert.ok(side[k].every(Number.isFinite), `side ${k}`);
 });
+
+const lowestFoot = (J) => Math.min(J.heelL.y, J.toeL.y, J.heelR.y, J.toeR.y);
+test('feet stay on the floor through a squat, from the front and the side (issue #2)', () => {
+  for (const view of ['front', 'side']) {
+    const d = JSON.parse(fs.readFileSync(new URL(`squat-model-${view}-landmarks.json`, raw), 'utf8'));
+    const clip = postProcess(d.frames, { fps: d.fps, height: 1.75, vw: d.vw, vh: d.vh });
+    const highest = Math.max(...clip.frames.map(lowestFoot));
+    assert.ok(highest < 0.06, `${view}: feet reach ${highest.toFixed(2)} m`);
+    assert.ok(clip.contact.every((c) => c.L || c.R), `${view}: always on the ground`);
+    assert.equal(analyse(clip, findDef('general')).events.landing, undefined, `${view}: no landing`);
+  }
+});
+
+test('a real jump still leaves the floor and lands', () => {
+  const jump = truthClips().find((x) => x.id === 'lib-lab-cmj');
+  for (const view of ['front', 'side']) {
+    const f = film(jump, { view, seed: 2 });
+    const clip = postProcess(f.raw, { fps: f.fps, height: 1.78, hfov: f.hfov, vw: f.vw, vh: f.vh });
+    assert.ok(Math.max(...clip.frames.map(lowestFoot)) > 0.2, view);
+    assert.ok(analyse(clip, findDef('general')).events.landing > 0, `${view}: landing found`);
+  }
+});

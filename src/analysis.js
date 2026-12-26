@@ -262,6 +262,8 @@ export function analyse(clip, def = { events: {} }) {
   let ground = Infinity;
   for (const J of frames) ground = Math.min(ground, J.heelL.y, J.toeL.y, J.heelR.y, J.toeR.y);
   S.comHeight = Float32Array.from(com, (c) => c.y - ground);
+  // it depends on how far the legs are bent, so it is blank wherever they are
+  if (clip.fppa2d && clip.fppa2d.frontal >= 0.5) S.comHeight.fill(NaN);
   S.comSpeed = Float32Array.from(diffVecs(smoothVecs(com, fps >= 50 ? 1.5 : 1.2), fps), (v) => v.length());
   return { n, fps, dur: (n - 1) / fps, S, axes, contact, def, valgusSource, com, ground, events: resolveEvents(def.events, S, contact, n, fps) };
 }

@@ -2,9 +2,9 @@
 // Accuracy figures come from simulated filming of known movements (npm run accuracy). Real footage can be worse.
 
 export const ACCURACY = {
-  side: { angles: 5.9, valgus: null, contacts: 74, speed: 34 },
-  front: { angles: 11.0, valgus: 1.6, contacts: 84, speed: 12 }, // filmed from behind is similar
-  oblique: { angles: 10.6, valgus: 2.0, contacts: 77, speed: 34 },
+  side: { angles: 5.9, valgus: null, contacts: 75, speed: 34 },
+  front: { angles: 11.0, valgus: 1.6, contacts: 83, speed: 12 }, // filmed from behind is similar
+  oblique: { angles: 10.6, valgus: 2.0, contacts: 76, speed: 34 },
 };
 
 /** Before tracking: what the file itself tells us. */
@@ -65,7 +65,7 @@ export function assessClip(clip) {
   const A = ACCURACY[view];
   const viewLabel = { side: 'Side-on', front: 'Front- or back-on', oblique: 'Angled' }[view];
   const trust = [
-    { what: 'Knee, hip, ankle and trunk angles', ok: view !== 'front', detail: view === 'front' ? 'knee, hip and ankle bend are left blank, because one camera can’t measure them from here. Film from the side for those' : view === 'oblique' ? 'a rough guide from this angle. Film exactly from the side for the best result' : `about ±${Math.round(A.angles)}° in simulated tests, and real footage can be further out` },
+    { what: 'Knee, hip, ankle and trunk angles', ok: view !== 'front', detail: view === 'front' ? 'knee, hip and ankle bend and balance point height are left blank, because one camera can’t measure them from here. Film from the side for those' : view === 'oblique' ? 'a rough guide from this angle. Film exactly from the side for the best result' : `about ±${Math.round(A.angles)}° in simulated tests, and real footage can be further out` },
     { what: 'Knees moving in or out', ok: valgusOk, detail: valgusOk ? `about ±${A.valgus || ACCURACY.oblique.valgus}° while the foot is on the ground` : 'not measurable from this angle: add a front-on clip' },
     { what: 'Foot contacts and key moments', ok: true, detail: `${A.contacts}% of frames agree with ground truth` },
     { what: 'Speed and distance', ok: !(q.camera && /panning/.test(q.camera)), detail: `about ±${A.speed}%${q.camera && /panning/.test(q.camera) ? ', reads low with a moving camera' : ''}` },

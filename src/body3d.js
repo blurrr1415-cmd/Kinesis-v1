@@ -23,6 +23,17 @@ function basis(primary, lateral) {
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
 }
 
+/** A few dozen points spread over the bottom of both feet, as vertex numbers. */
+function solePoints(mesh) {
+  const pos = mesh.geometry.attributes.position, cells = new Map();
+  for (let i = 0; i < pos.count; i++) {
+    if (pos.getY(i) > 0.06) continue;
+    const cell = `${Math.round(pos.getX(i) / 0.03)},${Math.round(pos.getZ(i) / 0.03)}`;
+    if (!cells.has(cell) || pos.getY(i) < pos.getY(cells.get(cell))) cells.set(cell, i);
+  }
+  return [...cells.values()];
+}
+
 const FULL = ['hips', 'spine', 'chest', 'neck', 'head'];
 
 export class SkinnedFigure {
@@ -63,6 +74,7 @@ export class SkinnedFigure {
     const walk = (b) => { this.order.push(b); b.children.forEach((c) => c.isBone && walk(c)); };
     walk(B.hips);
     this.wq = new Map();
+    this.soles = solePoints(this.mesh);
   }
 
   setVisible(v) { this.root.visible = v; }
@@ -126,5 +138,18 @@ export class SkinnedFigure {
         b.position.copy(b.parent ? b.parent.worldToLocal(p.clone().multiplyScalar(s)) : p);
       }
     }
+    this.standOn(Math.min(J.heelL.y, J.toeL.y, J.heelR.y, J.toeR.y));
+  }
+
+  /** The drawn legs aren't exactly as long as the athlete's: move the body so its lowest sole is at the tracked height. */
+  standOn(y) {
+    this.root.updateMatrixWorld(true);
+    let low = Infinity;
+    for (const i of this.soles) {
+      _a.fromBufferAttribute(this.mesh.geometry.attributes.position, i);
+      this.mesh.applyBoneTransform(i, _a);
+      low = Math.min(low, this.mesh.localToWorld(_a).y);
+    }
+    if (Number.isFinite(low)) this.root.position.y += y - low;
   }
 }

@@ -9,7 +9,7 @@ export const INFO = {
   trunkFlex: 'How far the trunk leans forward from upright. Below zero, it leans back.',
   trunkLat: 'How far the trunk leans sideways. Positive is towards the athlete’s left. Your own videos need a front-on view.',
   footSpeed: 'How fast the foot is moving.',
-  comHeight: 'The height of the body’s balance point above the floor. It drops in a squat and rises in a jump.',
+  comHeight: 'The height of the body’s balance point above the floor. It drops in a squat and rises in a jump. Left blank for videos filmed from the front or back.',
   comSpeed: 'How fast the whole body is moving.',
 };
 /** Names for the key moments marked on the timeline. */

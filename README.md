@@ -43,16 +43,16 @@ far off Kinesis is:
 
 | Camera | Joint angles | Knee in / out | Foot on or off the ground |
 |---|---|---|---|
-| From the side | ±6° | not measured | right in 74% of frames |
-| From the front | ±11°; knee, hip and ankle left blank | ±2° | 84% |
-| At an angle | ±11° | ±2° | 77% |
+| From the side | ±6° | not measured | right in 75% of frames |
+| From the front | ±11°; knee, hip and ankle left blank | ±2° | 83% |
+| At an angle | ±11° | ±2° | 76% |
 | From behind | ±10°; knee, hip and ankle left blank | ±2° | 80% |
 
 Real footage can be worse. In one check with the real pose model and a computer-made squat of 112° knee bend, the
-side view read 95–106° and the front view only 72–75°. That is why Kinesis leaves knee, hip and ankle bend blank on
-videos filmed from the front or back. Film from the side to measure them.
+side view read 95–106° and the front view only 72–75°. That is why Kinesis leaves knee, hip and ankle bend, and balance
+point height, blank on videos filmed from the front or back. Film from the side to measure them.
 From the side, the 3D figure can also lean towards or away from the camera when the athlete doesn't, because one camera
-can't see depth.
+can't see depth. For the same reason, one foot can look several centimetres higher than the other from the front.
 
 Kinesis is not a medical device. It doesn't diagnose anything or predict injury.
 
