@@ -1,0 +1,1 @@
+source: github.com/sfd158/cmu-mocap @ 09a07f54f3bbb58797325f009282d0b2048a2871 (CMU Graphics Lab Motion Capture Database, BVH conversion by B. Hahne; free for research and commercial use)

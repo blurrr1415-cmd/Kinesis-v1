@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+
+# downloaded by `npm run setup:tracking` (Google MediaPipe runtime and pose models)
+public/models/*.task
+public/mediapipe
+
+# sample videos are Pexels footage: free to use, but not ours to redistribute
+samples/*.mp4
+samples/*.mov
+samples/*.webm
+# raw landmarks saved by the dev server while tracking
+samples/raw

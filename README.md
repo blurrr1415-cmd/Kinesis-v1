@@ -1,0 +1,77 @@
+# Kinesis
+
+Load a video of someone moving. See the movement in 3D, read the joint angles, and compare it with another clip.
+It runs in your browser: the video never leaves your device.
+
+![A football kick in Kinesis: the athlete in 3D beside a table of joint angles](docs/kick.png)
+
+Kinesis is for coaches, students and anyone curious about how people move, without a motion lab.
+
+## Start it
+
+You need [Node.js](https://nodejs.org) 22 or newer.
+
+```bash
+npm install
+npm run setup:tracking   # once: fetches Google's pose model (about 9 MB)
+npm run dev              # then open http://localhost:5188
+```
+
+You can explore the 12 built-in examples (7 real motion-capture clips and 5 example movements) before loading a video.
+
+## What it does
+
+- **3D from one video.** Tracks the body with an ordinary phone video and shows it beside the footage.
+- **Joint angles.** Knee, hip, ankle, elbow, shoulder and trunk, at every moment and as a graph.
+- **Compare.** Puts a second clip over the first, lined up from start to finish.
+- **Spreadsheet.** Downloads every measurement as a CSV file.
+
+![Two kicks compared as skeletons](docs/compare.png)
+
+For the best result, read the [filming guide](docs/FILMING-GUIDE.md).
+
+## How accurate is it?
+
+These are estimates from a single camera, not lab measurements.
+
+`npm run accuracy` films 12 known movements with a simulated camera, adds typical tracking errors, and measures how
+far off Kinesis is:
+
+| Camera | Joint angles | Knee in / out | Foot on or off the ground |
+|---|---|---|---|
+| From the side | ±6° | not measured | right in 74% of frames |
+| From the front | ±11° | ±2° | 84% |
+| At an angle | ±11° | ±2° | 77% |
+| From behind | ±11° | ±2° | 80% |
+
+Real footage can be worse. In one check with the real pose model and a computer-made squat of 112° knee bend, the
+side view read 95–106° and the front view only 72–75°. Film from the side when you care about how far a joint bends.
+From the side, the 3D figure can also lean towards or away from the camera when the athlete doesn't, because one camera
+can't see depth.
+
+Kinesis is not a medical device. It doesn't diagnose anything or predict injury.
+
+## Privacy
+
+Everything is worked out on your device. Nothing is saved: closing the page forgets the video and its results. The
+page is also blocked from contacting any other site. Get permission before filming someone, and a parent's or
+guardian's permission for anyone under 18.
+
+## How the code fits together
+
+| File | Job |
+|---|---|
+| `src/tracking.js` | Video to 3D joints: MediaPipe, then smoothing, steady bone lengths, floor level and foot contacts |
+| `src/analysis.js` | Joints to angles, speeds and key moments |
+| `src/library.js`, `src/clips.js` | The built-in examples, comparing and the CSV file |
+| `src/viewer.js`, `src/body3d.js` | The 3D view |
+| `src/main.js` | The page |
+
+`npm test` runs the tests. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to help.
+
+## Licence
+
+[GNU AGPL v3](LICENSE) or later. If you run a changed version for other people, you must share its source. Other
+people's work used here is listed in [NOTICE.md](NOTICE.md).
+
+This is Kinesis 1, the free and open version. A larger version is developed separately.
