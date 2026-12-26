@@ -50,3 +50,19 @@ test('an athlete who stays on one spot stands upright', () => {
   const tilt = (Math.atan2(Math.abs(up.x), up.y) * 180) / Math.PI;
   assert.ok(tilt < 6, `leans ${tilt.toFixed(1)}° across the picture`);
 });
+
+test('leg bend is left blank from the front and shown from the side (issue #1)', () => {
+  const squat = truthClips().find((x) => x.id === 'lib-lab-squat');
+  const seen = (view) => {
+    const f = film(squat, { view, seed: 2 });
+    return analyse(postProcess(f.raw, { fps: f.fps, height: 1.78, hfov: f.hfov, vw: f.vw, vh: f.vh })).S;
+  };
+  const legs = ['kneeFlex.L', 'kneeFlex.R', 'hipFlex.L', 'hipFlex.R', 'ankleDF.L', 'ankleDF.R'];
+  for (const view of ['front', 'back']) {
+    const S = seen(view);
+    for (const k of legs) assert.ok(S[k].every(Number.isNaN), `${view} ${k}`);
+    assert.ok(S['fppa.L'].some(Number.isFinite) && S.trunkFlex.every(Number.isFinite), 'the rest still shows');
+  }
+  const side = seen('side');
+  for (const k of legs) assert.ok(side[k].every(Number.isFinite), `side ${k}`);
+});

@@ -38,7 +38,9 @@ export function evaluateTrial(trial, config = {}) {
   if (!truthCache.has(clip.id)) truthCache.set(clip.id, analyse(clip, GENERAL_DEF));
   const tA = truthCache.get(clip.id);
   const oA = analyse(out, GENERAL_DEF);
-  const angle = ANGLES.map((k) => rmse(tA.S[k], oA.S[k])).filter(Number.isFinite);
+  // measured on every view, including angles the app leaves blank there
+  const all = analyse({ ...out, fppa2d: undefined }, GENERAL_DEF);
+  const angle = ANGLES.map((k) => rmse(tA.S[k], all.S[k])).filter(Number.isFinite);
   // valgus truth = the clinical 2D angle a noise-free camera at the same spot would measure (front/back views only)
   let vv = [];
   if (out.fppa2d && out.fppa2d.frontal >= 0.5) {

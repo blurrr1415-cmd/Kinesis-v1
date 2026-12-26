@@ -47,6 +47,9 @@ async function choose(slot, id) {
     // your own videos open from the side they were filmed from, where one camera is most reliable
     viewer.view(A.source !== 'video' ? 'angle' : A.quality.frontal >= 0.5 ? 'front' : A.quality.frontal < 0.35 ? 'side' : 'angle', A.frames[0]);
     state.pos = 0;
+    // some measurements are blank from some camera sides: start on one that this video has
+    const has = (id) => metricSeries(id).some((k) => A.an.S[k].some(Number.isFinite));
+    if (!has(state.metric)) state.metric = has('fppa') ? 'fppa' : 'trunkFlex';
   }
   fillPickers();
   draw();

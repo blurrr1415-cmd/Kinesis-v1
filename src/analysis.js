@@ -252,6 +252,8 @@ export function analyse(clip, def = { events: {} }) {
   for (const s of ['L', 'R']) S['fppa.' + s] = S['fppa.' + s].map((v, i) => (contact[i][s] ? v : NaN));
   // seen from the side, a sideways lean points at the camera: one video can't measure it, so it is left blank
   if (clip.fppa2d && clip.fppa2d.frontal < 0.35) S.trunkLat = new Float32Array(n).fill(NaN);
+  // seen from the front or back, the legs bend towards or away from the camera and read far too low (issue #1)
+  if (clip.fppa2d && clip.fppa2d.frontal >= 0.5) for (const k of ['kneeFlex', 'hipFlex', 'ankleDF']) for (const s of ['L', 'R']) S[`${k}.${s}`] = new Float32Array(n).fill(NaN);
   const com = frames.map((J) => {
     const c = V();
     SEGMENTS.forEach((seg) => c.addScaledVector(segmentCom(seg, J, V()), seg.mass));
