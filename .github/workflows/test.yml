@@ -18,3 +18,4 @@ jobs:
       - run: npm test
       - run: npm run setup:tracking
       - run: npm run build
+      - run: npm run build:lib

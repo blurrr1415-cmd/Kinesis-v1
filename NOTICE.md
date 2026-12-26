@@ -1,6 +1,7 @@
 # Third-party notices
 
-Kinesis is licensed under the GNU AGPL v3.0 or later (see `LICENSE`). It uses or ships the
+Kinesis is licensed under the GNU AGPL v3.0 or later (see `LICENSE`). The `kinesis-pose` library in `lib/`, and the
+source files it is built from, are also available under the MIT licence (see `lib/LICENSE`). It uses or ships the
 following third-party work, each under its own licence.
 
 | Component | Where | Licence |

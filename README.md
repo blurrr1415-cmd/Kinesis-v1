@@ -56,6 +56,16 @@ can't see depth. For the same reason, one foot can look several centimetres high
 
 Kinesis is not a medical device. It doesn't diagnose anything or predict injury.
 
+## Use it in your own app
+
+The engine behind Kinesis is a small library. Give it MediaPipe pose results and it returns steady 3D joints, joint angles
+and foot contacts, with `null` where one camera can't measure something. See [`lib`](lib/README.md).
+
+```js
+const run = analysePose(results, { fps: 30, personHeight: 1.75, videoWidth: 1280, videoHeight: 720 });
+run.measurements.kneeBend.left; // degrees, one value per frame
+```
+
 ## Tried it?
 
 [Tell me what worked and what didn't](https://github.com/blurrr1415-cmd/Kinesis-v1/issues/new/choose). Reports from real training sessions decide what gets fixed next.
@@ -75,12 +85,15 @@ guardian's permission for anyone under 18.
 | `src/library.js`, `src/clips.js` | The built-in examples, comparing and the CSV file |
 | `src/viewer.js`, `src/body3d.js` | The 3D view |
 | `src/main.js` | The page |
+| `lib/` | The engine as a library |
 
 `npm test` runs the tests. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to help.
 
 ## Licence
 
-[GNU AGPL v3](LICENSE) or later. If you run a changed version for other people, you must share its source. Other
+**The app** is [GNU AGPL v3](LICENSE) or later: if you run a changed version for other people, you must share its source.
+**The library** in `lib/`, and the source files it is built from, are also available under [MIT](lib/LICENSE), so you can use
+it in any app. The [library's page](lib/README.md#licence) lists those files. Other
 people's work used here is listed in [NOTICE.md](NOTICE.md).
 
 This is Kinesis 1, the free and open version. A larger version is developed separately.

@@ -22,4 +22,5 @@ Before a pull request, check that `npm test` and `npm run build` pass. If you ch
 - Say when a number is an estimate. Don't add wording that diagnoses or predicts injury.
 - New measurements need a plain explanation in `src/learn.js` and a test.
 
-Contributions are licensed under the GNU AGPL v3 or later, the same as the project.
+Contributions are licensed the same way as the file they change: GNU AGPL v3 or later for the app, and both that and MIT for
+the [library's files](lib/README.md#licence).

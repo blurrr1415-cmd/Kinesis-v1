@@ -1,0 +1,17 @@
+{
+  "name": "kinesis-pose",
+  "version": "1.1.0",
+  "description": "Turn MediaPipe pose landmarks into steady 3D joints and joint angles, in the browser or Node.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "index.d.ts", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/blurrr1415-cmd/Kinesis-v1.git", "directory": "lib" },
+  "homepage": "https://blurrr1415-cmd.github.io/Kinesis-v1/",
+  "keywords": ["mediapipe", "pose-estimation", "biomechanics", "joint-angles", "motion-capture", "sports", "kinematics"],
+  "engines": { "node": ">=20" },
+  "dependencies": { "three": "^0.170.0" }
+}
