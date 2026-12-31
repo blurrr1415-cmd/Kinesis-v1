@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { JOINTS } from './body.js';
 import { smooth1D } from './analysis.js';
 import { TRACKING } from './tracking-config.js';
+import { createTrackingAbortError, seekVideo, validateTrackingOptions, waitForVideoData } from './video-input.js';
 
 // works from any folder the app is served from
 const BASE = import.meta.env?.BASE_URL ?? '/';
@@ -53,46 +54,86 @@ function toJoints(world) {
   return J;
 }
 
-function seek(video, t) {
-  return new Promise((res, rej) => {
-    const done = () => { video.removeEventListener('seeked', done); res(); };
-    video.addEventListener('seeked', done);
-    video.addEventListener('error', rej, { once: true });
-    video.currentTime = t;
-  });
-}
 
 /**
  * Track a video file. Returns a clip object compatible with the library clips.
  * onProgress(fraction, previewJoints)
  */
-export async function trackVideo(file, { fps = 30, model = 'full', height = 1.78, start = 0, end = null, hfov = 60, onProgress, signal } = {}) {
+export async function trackVideo(file, options = {}) {
+  const validated = validateTrackingOptions(file, options);
+  const { fps, model, height, start, end, hfov } = validated;
+  const { onProgress, signal } = options ?? {};
+  if (signal?.aborted) throw createTrackingAbortError();
+
   const lm = await getLandmarker(model);
+  if (signal?.aborted) throw createTrackingAbortError();
+
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
-  video.muted = true; video.playsInline = true; video.preload = 'auto'; video.src = url;
-  await new Promise((res, rej) => { video.onloadeddata = res; video.onerror = () => rej(new Error('This video format could not be decoded by the browser. Try an MP4 (H.264) or WebM file.')); });
-  const duration = video.duration;
-  const t1 = Math.min(end ?? duration, duration);
-  const raw = [];
-  const step = 1 / fps;
-  let ts = Math.round(performance.now());
-  for (let t = start; t <= t1 + 1e-6; t += step) {
-    if (signal?.aborted) throw new Error('Tracking cancelled.');
-    await seek(video, Math.min(t, duration - 0.001));
-    ts += Math.round(step * 1000);
-    const r = lm.detectForVideo(video, ts);
-    if (r.worldLandmarks?.[0] && r.landmarks?.[0]) {
-      const vis = r.landmarks[0].map((p) => p.visibility ?? 1);
-      raw.push({ t, world: r.worldLandmarks[0], image: r.landmarks[0], vis });
-    } else raw.push(null);
-    onProgress?.((t - start) / (t1 - start || 1), raw[raw.length - 1] ? toJoints(raw[raw.length - 1].world) : null);
+  let keepUrl = false;
+
+  try {
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    const ready = waitForVideoData(video, { signal });
+    video.src = url;
+    await ready;
+
+    const duration = video.duration;
+    if (!Number.isFinite(duration) || duration <= 0 || !video.videoWidth || !video.videoHeight) {
+      throw new Error('The selected file does not contain a readable video stream.');
+    }
+    if (start >= duration) {
+      throw new RangeError('The selected start time is beyond the end of the video.');
+    }
+    const t1 = Math.min(end ?? duration, duration);
+    if (t1 - start < 0.5) {
+      throw new RangeError('The selected video section is shorter than half a second.');
+    }
+
+    const raw = [];
+    const step = 1 / fps;
+    const timestampOrigin = performance.now();
+    for (let t = start; t <= t1 + 1e-6; t += step) {
+      if (signal?.aborted) throw createTrackingAbortError();
+      await seekVideo(video, Math.min(t, duration - 0.001), { signal });
+      // Derive timestamps from elapsed video time to avoid cumulative rounding drift at 30/60/120 fps.
+      const timestamp = Math.round(timestampOrigin + (t - start) * 1000);
+      const result = lm.detectForVideo(video, timestamp);
+      if (result.worldLandmarks?.[0] && result.landmarks?.[0]) {
+        const vis = result.landmarks[0].map((point) => point.visibility ?? 1);
+        raw.push({ t, world: result.worldLandmarks[0], image: result.landmarks[0], vis });
+      } else {
+        raw.push(null);
+      }
+      onProgress?.(
+        (t - start) / (t1 - start || 1),
+        raw[raw.length - 1] ? toJoints(raw[raw.length - 1].world) : null,
+      );
+    }
+
+    if (signal?.aborted) throw createTrackingAbortError();
+    const clip = postProcess(raw, {
+      fps,
+      height,
+      hfov,
+      vw: video.videoWidth,
+      vh: video.videoHeight,
+    });
+    clip.raw = { frames: raw, vw: video.videoWidth, vh: video.videoHeight };
+    clip.video = { url, start: clip.t0, duration, width: video.videoWidth, height: video.videoHeight };
+    clip.name = (file.name || 'movement').replace(/\.[^.]+$/, '');
+
+    // The returned clip owns this object URL so the UI can replay the original video.
+    keepUrl = true;
+    return clip;
+  } finally {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    if (!keepUrl) URL.revokeObjectURL(url);
   }
-  const clip = postProcess(raw, { fps, height, hfov, vw: video.videoWidth, vh: video.videoHeight });
-  clip.raw = { frames: raw, vw: video.videoWidth, vh: video.videoHeight };
-  clip.video = { url, start: clip.t0, duration, width: video.videoWidth, height: video.videoHeight };
-  clip.name = file.name.replace(/\.[^.]+$/, '');
-  return clip;
 }
 
 /**

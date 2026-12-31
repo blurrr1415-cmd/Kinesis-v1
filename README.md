@@ -3,7 +3,7 @@
 Load a video of someone moving. See the movement in 3D, read the joint angles, and compare it with another clip.
 It runs in your browser: the video never leaves your device.
 
-**[Try it now](https://blurrr1415-cmd.github.io/Kinesis-v1/)** – nothing to install.
+**[Try it now](https://elitegradesocial.github.io/Kinesis-v2/)** – nothing to install.
 
 ![A football kick in Kinesis: the athlete in 3D beside a table of joint angles](docs/kick.png)
 
@@ -14,8 +14,8 @@ Kinesis is for coaches, students and anyone curious about how people move, witho
 You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
-git clone https://github.com/blurrr1415-cmd/Kinesis-v1.git
-cd Kinesis-v1
+git clone https://github.com/elitegradesocial/Kinesis-v2.git
+cd Kinesis-v2
 npm install
 npm run setup:tracking   # once: fetches Google's pose model (about 9 MB)
 npm run dev              # then open http://localhost:5188
@@ -68,7 +68,7 @@ run.measurements.kneeBend.left; // degrees, one value per frame
 
 ## Tried it?
 
-[Tell me what worked and what didn't](https://github.com/blurrr1415-cmd/Kinesis-v1/issues/new/choose). Reports from real training sessions decide what gets fixed next.
+[Tell me what worked and what didn't](https://github.com/elitegradesocial/Kinesis-v2/issues/new/choose). Reports from real training sessions decide what gets fixed next.
 
 ## Privacy
 
@@ -96,4 +96,4 @@ guardian's permission for anyone under 18.
 it in any app. The [library's page](lib/README.md#licence) lists those files. Other
 people's work used here is listed in [NOTICE.md](NOTICE.md).
 
-This is Kinesis 1, the free and open version. A larger version is developed separately.
+This repository contains the open-source Kinesis application.

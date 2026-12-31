@@ -1,4 +1,4 @@
-// Kinesis 1: load a video, see the movement in 3D, read the joint angles, compare two clips.
+// Kinesis: load a video, see the movement in 3D, read the joint angles, compare two clips.
 import { Viewer, SIDE_COLOUR } from './viewer.js';
 import { LineChart } from './chart.js';
 import { METRICS, metricSeries } from './analysis.js';
@@ -202,7 +202,8 @@ $('load').onclick = async () => {
 };
 function take(f) {
   if (!f) return;
-  if (!f.type.startsWith('video/')) { status(msg('That file isn’t a video. Choose an MP4, MOV or WebM file.', true)); return; }
+  if (f.type && !f.type.startsWith('video/')) { status(msg('That file isn’t a video. Choose an MP4, MOV or WebM file.', true)); return; }
+  if (!Number.isFinite(f.size) || f.size <= 0) { status(msg('That file is empty. Choose a different video.', true)); return; }
   file = f;
   $('dropText').textContent = f.name;
   const p = $('preview');
